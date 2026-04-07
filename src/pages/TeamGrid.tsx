@@ -10,21 +10,18 @@ const TeamGrid = () => {
   const { people } = usePeople();
   const [viewMode, setViewMode] = useState<ViewMode>(10);
 
-  const gridData = useMemo(() => {
-    const allThemes = new Set<string>();
+  const visibleThemes = useMemo(() => {
+    const themeSet = new Set<string>();
     people.forEach((p) => {
-      p.themes.slice(0, viewMode).forEach((t) => allThemes.add(t));
+      p.themes.slice(0, viewMode).forEach((t) => themeSet.add(t));
     });
-    
-    // Sort themes by domain then alphabetically
-    const sortedThemes = Array.from(allThemes).sort((a, b) => {
+    // Sort by domain then alphabetically
+    return Array.from(themeSet).sort((a, b) => {
       const da = getDomain(a);
       const db = getDomain(b);
       if (da !== db) return da.localeCompare(db);
       return a.localeCompare(b);
     });
-
-    return sortedThemes;
   }, [people, viewMode]);
 
   return (
@@ -51,52 +48,67 @@ const TeamGrid = () => {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border">
-              <th className="text-left p-3 font-medium text-muted-foreground sticky left-0 bg-card z-10 min-w-[140px]">Theme</th>
-              {people.map((p) => (
-                <th key={p.id} className="p-3 font-medium text-foreground text-center min-w-[80px]">
-                  <span className="text-xs">{p.firstName}</span>
-                </th>
-              ))}
-              <th className="p-3 font-medium text-muted-foreground text-center min-w-[60px]">Total</th>
+              <th className="text-left p-3 font-medium text-muted-foreground sticky left-0 bg-card z-10 min-w-[140px]">Name</th>
+              {visibleThemes.map((theme) => {
+                const style = getDomainStyle(getDomain(theme));
+                return (
+                  <th key={theme} className="p-2 font-medium text-center min-w-[44px]">
+                    <div className="flex flex-col items-center gap-1">
+                      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: style.color }} />
+                      <span className="text-[10px] text-foreground whitespace-nowrap" style={{ writingMode: "vertical-lr", transform: "rotate(180deg)" }}>
+                        {theme}
+                      </span>
+                    </div>
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
-            {gridData.map((theme) => {
-              const domain = getDomain(theme);
-              const style = getDomainStyle(domain);
-              const total = people.filter((p) => p.themes.indexOf(theme) < viewMode && p.themes.includes(theme)).length;
-              return (
-                <tr key={theme} className="border-b border-border/50 hover:bg-secondary/30 transition-colors">
-                  <td className="p-3 sticky left-0 bg-card z-10">
-                    <span className="inline-flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: style.color }} />
-                      <span className="font-medium text-foreground">{theme}</span>
-                    </span>
-                  </td>
-                  {people.map((p) => {
-                    const rank = p.themes.indexOf(theme) + 1;
-                    const inView = rank > 0 && rank <= viewMode;
-                    return (
-                      <td key={p.id} className="p-3 text-center">
-                        {inView ? (
-                          <span
-                            className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ${rank <= 5 ? "text-primary-foreground" : "font-medium"}`}
-                            style={rank <= 5 ? { backgroundColor: style.color } : { backgroundColor: style.bg, color: style.color }}
-                          >
-                            {rank}
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground/30">—</span>
-                        )}
-                      </td>
-                    );
-                  })}
-                  <td className="p-3 text-center">
-                    <span className="font-semibold text-foreground">{total}</span>
-                  </td>
-                </tr>
-              );
-            })}
+            {people.map((person) => (
+              <tr key={person.id} className="border-b border-border/50 hover:bg-secondary/30 transition-colors">
+                <td className="p-3 sticky left-0 bg-card z-10">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-[10px] font-semibold flex-shrink-0">
+                      {person.firstName[0]}{person.lastName[0]}
+                    </div>
+                    <span className="font-medium text-foreground text-sm">{person.firstName}</span>
+                  </div>
+                </td>
+                {visibleThemes.map((theme) => {
+                  const rank = person.themes.indexOf(theme) + 1;
+                  const inView = rank > 0 && rank <= viewMode;
+                  const style = getDomainStyle(getDomain(theme));
+                  return (
+                    <td key={theme} className="p-1 text-center">
+                      {inView ? (
+                        <span
+                          className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs ${rank <= 5 ? "text-primary-foreground font-bold" : "font-medium"}`}
+                          style={rank <= 5 ? { backgroundColor: style.color } : { backgroundColor: style.bg, color: style.color }}
+                        >
+                          {rank}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground/30">—</span>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+            {/* Totals row */}
+            <tr className="bg-secondary/50 font-semibold">
+              <td className="p-3 sticky left-0 bg-secondary/50 z-10 text-muted-foreground text-sm">Total</td>
+              {visibleThemes.map((theme) => {
+                const count = people.filter((p) => {
+                  const r = p.themes.indexOf(theme) + 1;
+                  return r > 0 && r <= viewMode;
+                }).length;
+                return (
+                  <td key={theme} className="p-1 text-center text-sm text-foreground">{count}</td>
+                );
+              })}
+            </tr>
           </tbody>
         </table>
       </div>
