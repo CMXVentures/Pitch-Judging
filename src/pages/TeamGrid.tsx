@@ -83,8 +83,17 @@ const TeamGrid = () => {
                     <td key={theme} className="p-1 text-center">
                       {inView ? (
                         <span
-                          className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs ${rank <= 5 ? "text-primary-foreground font-bold" : "font-medium"}`}
-                          style={rank <= 5 ? { backgroundColor: style.color } : { backgroundColor: style.bg, color: style.color }}
+                          className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs ${
+                            rank <= 5 ? "text-primary-foreground font-bold" :
+                            rank <= 10 ? "font-medium" :
+                            rank >= 30 ? "font-medium bg-muted text-muted-foreground" :
+                            "font-medium text-foreground"
+                          }`}
+                          style={
+                            rank <= 5 ? { backgroundColor: style.color } :
+                            rank <= 10 ? { backgroundColor: style.bg, color: style.color } :
+                            undefined
+                          }
                         >
                           {rank}
                         </span>
