@@ -33,7 +33,7 @@ const Frequency = () => {
           <p className="text-muted-foreground mt-1">How often each theme appears across the team</p>
         </div>
         <div className="flex gap-1 bg-secondary rounded-lg p-1">
-          {([5, 10, 34] as CountMode[]).map((v) => (
+          {([5, 10] as CountMode[]).map((v) => (
             <button
               key={v}
               onClick={() => setMode(v)}
