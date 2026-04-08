@@ -11,11 +11,19 @@ const TeamGrid = () => {
   const [viewMode, setViewMode] = useState<ViewMode>(10);
 
   const visibleThemes = useMemo(() => {
+    if (viewMode <= 10) {
+      // Always show all 34 themes for Top 5 and Top 10
+      return ALL_THEME_NAMES.slice().sort((a, b) => {
+        const da = getDomain(a);
+        const db = getDomain(b);
+        if (da !== db) return da.localeCompare(db);
+        return a.localeCompare(b);
+      });
+    }
     const themeSet = new Set<string>();
     people.forEach((p) => {
       p.themes.slice(0, viewMode).forEach((t) => themeSet.add(t));
     });
-    // Sort by domain then alphabetically
     return Array.from(themeSet).sort((a, b) => {
       const da = getDomain(a);
       const db = getDomain(b);
