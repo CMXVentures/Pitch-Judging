@@ -4,7 +4,7 @@ import { getDomain, ALL_THEME_NAMES } from "@/data/domains";
 import { getDomainStyle } from "@/utils/domainHelpers";
 import { motion } from "framer-motion";
 
-type CountMode = 5 | 10 | 34;
+type CountMode = 5 | 10;
 
 const Frequency = () => {
   const { people } = usePeople();
