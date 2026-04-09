@@ -145,26 +145,34 @@ const PersonalInsights = () => {
         </div>
       )}
 
-      {/* Print always uses table */}
+      {/* Print: split into two pages of 5 */}
       <div className="print-only-table">
         <div className="print-header mb-4">
           <h2 className="text-lg font-bold">{selectedPerson.firstName} {selectedPerson.lastName} — Personal Insights</h2>
           <p className="text-xs text-muted-foreground">{new Date().toLocaleDateString()}</p>
         </div>
-        <InsightsTable themes={top10Themes} />
+        <InsightsTable themes={top10Themes.slice(0, 5)} startIndex={0} />
+
+        <div style={{ pageBreakBefore: "always" }}>
+          <div className="print-header mb-4">
+            <h2 className="text-lg font-bold">{selectedPerson.firstName} {selectedPerson.lastName} — Personal Insights (continued)</h2>
+            <p className="text-xs text-muted-foreground">{new Date().toLocaleDateString()}</p>
+          </div>
+          <InsightsTable themes={top10Themes.slice(5, 10)} startIndex={5} />
+        </div>
       </div>
     </div>
   );
 };
 
-const InsightsTable = ({ themes }: { themes: any[] }) => (
+const InsightsTable = ({ themes, startIndex = 0 }: { themes: any[]; startIndex?: number }) => (
   <div className="overflow-x-auto">
     <table className="w-full text-xs border-collapse guide-table">
       <thead>
         <tr>
           <th className="text-left p-2 bg-muted font-semibold text-muted-foreground border border-border sticky left-0 z-10 bg-muted min-w-[120px]">Attribute</th>
           {themes.map((t, i) => (
-            <th key={i} className="text-center p-2 bg-muted font-semibold text-muted-foreground border border-border min-w-[100px]">#{i + 1}</th>
+            <th key={i} className="text-center p-2 bg-muted font-semibold text-muted-foreground border border-border min-w-[100px]">#{startIndex + i + 1}</th>
           ))}
         </tr>
       </thead>
