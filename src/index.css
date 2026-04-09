@@ -156,6 +156,12 @@
   .guide-table { font-size: 8pt; }
   .guide-table td, .guide-table th { padding: 3px 4px; }
 
+  /* Team Grid print */
+  .team-grid-table { font-size: 7pt !important; }
+  .team-grid-table th, .team-grid-table td { padding: 1px 0 !important; }
+  .team-grid-table span { font-size: 7pt !important; }
+  .team-grid-table .w-5 { width: 14px !important; height: 14px !important; }
+
   /* Reduce spacing for density */
   .p-6, .p-8 { padding: 12px !important; }
   .lg\\:p-8 { padding: 12px !important; }
