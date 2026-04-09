@@ -1,10 +1,10 @@
-import { useMemo, useRef } from "react";
+import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useTeams } from "@/contexts/TeamsContext";
 import { usePeople } from "@/contexts/PeopleContext";
 import { THEMES } from "@/data/themes";
 import { getDomainStyle } from "@/utils/domainHelpers";
-import { Printer } from "lucide-react";
+import { Printer, LayoutList, Table as TableIcon } from "lucide-react";
 
 interface SectionItem {
   text: string;
@@ -12,13 +12,27 @@ interface SectionItem {
   domain: string;
 }
 
+type ViewMode = "card" | "table";
+
+const ATTRIBUTE_ROWS = [
+  { label: "Theme Name", field: "name" },
+  { label: "Domain", field: "domain" },
+  { label: "I Am", field: "iAm" },
+  { label: "I Will", field: "iWill" },
+  { label: "What I Bring", field: "valueIBring" },
+  { label: "What Energizes Me", field: "motivators" },
+  { label: "What Drains Me", field: "demotivators" },
+  { label: "What I Need", field: "needsIHave" },
+  { label: "Watch Out For", field: "barrierLabel" },
+  { label: "Descriptive Words", field: "descriptiveWords" },
+] as const;
+
 const ManagersGuide = () => {
   const { getFilteredPeople } = useTeams();
   const { selectedPersonId, setSelectedPersonId } = usePeople();
   const people = getFilteredPeople();
-  const printRef = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState<ViewMode>("card");
 
-  // Auto-select first person if current selection not in filtered list
   const person = useMemo(() => {
     if (!people.length) return null;
     const found = people.find((p) => p.id === selectedPersonId);
@@ -26,6 +40,14 @@ const ManagersGuide = () => {
     setSelectedPersonId(people[0].id);
     return people[0];
   }, [people, selectedPersonId, setSelectedPersonId]);
+
+  const top10Themes = useMemo(() => {
+    if (!person) return [];
+    return person.themes.slice(0, 10).map((name) => {
+      const t = (THEMES as Record<string, any>)[name];
+      return { name, ...(t || {}) };
+    }).filter((t) => t.name);
+  }, [person]);
 
   const sections = useMemo(() => {
     if (!person) return null;
@@ -72,66 +94,135 @@ const ManagersGuide = () => {
 
   if (!person || !sections) return null;
 
-  const handlePrint = () => window.print();
-
   return (
-    <div className="p-6 lg:p-8 max-w-4xl mx-auto space-y-6">
+    <div className="p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
       <div className="flex items-center justify-between no-print">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className="text-3xl font-serif text-foreground">Manager's Guide</h1>
           <p className="text-muted-foreground mt-1">How to work with {person.firstName}</p>
         </motion.div>
-        <button onClick={handlePrint} className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors">
-          <Printer className="w-4 h-4" /> Print / PDF
-        </button>
+        <div className="flex items-center gap-2">
+          {/* View toggle */}
+          <div className="flex bg-secondary rounded-lg p-0.5">
+            <button
+              onClick={() => setView("card")}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm transition-colors ${view === "card" ? "bg-card text-foreground shadow-sm font-medium" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              <LayoutList className="w-4 h-4" /> Cards
+            </button>
+            <button
+              onClick={() => setView("table")}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm transition-colors ${view === "table" ? "bg-card text-foreground shadow-sm font-medium" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              <TableIcon className="w-4 h-4" /> Table
+            </button>
+          </div>
+          <button onClick={() => window.print()} className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors">
+            <Printer className="w-4 h-4" /> Print / PDF
+          </button>
+        </div>
       </div>
 
-      <div ref={printRef} className="print-guide space-y-6">
-        {/* Header */}
-        <div className="bg-card rounded-xl border border-border p-6 print:border print:rounded-none print:p-4">
-          <h2 className="text-2xl font-serif text-foreground">{person.firstName} {person.lastName}</h2>
-          <p className="text-xs text-muted-foreground mt-1 print-only">{new Date().toLocaleDateString()}</p>
-          <div className="flex flex-wrap gap-1.5 mt-3">
-            {sections.themes.map((t) => {
-              const style = getDomainStyle(t.domain);
-              return (
-                <span key={t.name} className="text-xs font-medium px-2 py-0.5 rounded-full text-white" style={{ backgroundColor: style.color }}>
-                  {t.name}
-                </span>
-              );
-            })}
+      {/* Card View - hidden in print */}
+      {view === "card" && (
+        <div className="print-hide space-y-6">
+          {/* Header */}
+          <div className="bg-card rounded-xl border border-border p-6">
+            <h2 className="text-2xl font-serif text-foreground">{person.firstName} {person.lastName}</h2>
+            <div className="flex flex-wrap gap-1.5 mt-3">
+              {sections.themes.map((t) => {
+                const style = getDomainStyle(t.domain);
+                return (
+                  <span key={t.name} className="text-xs font-medium px-2 py-0.5 rounded-full text-white" style={{ backgroundColor: style.color }}>
+                    {t.name}
+                  </span>
+                );
+              })}
+            </div>
           </div>
+
+          <GuideSection title="Who I Am" subtitle="Identity statements" items={sections.iAm}>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {sections.descriptiveWords.map((w) => (
+                <span key={w} className="text-xs bg-secondary text-muted-foreground px-2 py-0.5 rounded-full">{w}</span>
+              ))}
+            </div>
+          </GuideSection>
+          <GuideSection title="What I Bring" subtitle="What can you count on me for?" items={sections.valueIBring} />
+          <GuideSection title="What I Will Do" subtitle="How will I show up?" items={sections.iWill} />
+          <GuideSection title="What Energizes Me" subtitle="Give me more of this" items={sections.motivators} variant="positive" />
+          <GuideSection title="What Drains Me" subtitle="Avoid putting me in these situations" items={sections.demotivators} variant="negative" />
+          <GuideSection title="What I Need" subtitle="To do my best work, I need..." items={sections.needsIHave} />
+          <GuideSection title="Watch Out For" subtitle="When my strengths are overused, I might come across as..." items={sections.barriers} variant="caution" />
         </div>
+      )}
 
-        {/* Sections */}
-        <GuideSection title="Who I Am" subtitle="Identity statements" items={sections.iAm}>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {sections.descriptiveWords.map((w) => (
-              <span key={w} className="text-xs bg-secondary text-muted-foreground px-2 py-0.5 rounded-full">{w}</span>
-            ))}
-          </div>
-        </GuideSection>
+      {/* Table View - shown on screen when selected */}
+      {view === "table" && (
+        <div className="print-hide">
+          <TableView person={person} themes={top10Themes} />
+        </div>
+      )}
 
-        <GuideSection title="What I Bring" subtitle="What can you count on me for?" items={sections.valueIBring} />
-        <GuideSection title="What I Will Do" subtitle="How will I show up?" items={sections.iWill} />
-        <GuideSection title="What Energizes Me" subtitle="Give me more of this" items={sections.motivators} variant="positive" />
-        <GuideSection title="What Drains Me" subtitle="Avoid putting me in these situations" items={sections.demotivators} variant="negative" />
-        <GuideSection title="What I Need" subtitle="To do my best work, I need..." items={sections.needsIHave} />
-        <GuideSection title="Watch Out For" subtitle="When my strengths are overused, I might come across as..." items={sections.barriers} variant="caution" />
+      {/* Table View - always used for print output */}
+      <div className="print-only-table">
+        <div className="print-header mb-4">
+          <h2 className="text-lg font-bold">{person.firstName} {person.lastName} — Manager's Guide</h2>
+          <p className="text-xs text-muted-foreground">{new Date().toLocaleDateString()}</p>
+        </div>
+        <TableView person={person} themes={top10Themes} />
       </div>
     </div>
   );
 };
+
+const TableView = ({ person, themes }: { person: any; themes: any[] }) => (
+  <div className="overflow-x-auto">
+    <table className="w-full text-xs border-collapse guide-table">
+      <thead>
+        <tr>
+          <th className="text-left p-2 bg-muted font-semibold text-muted-foreground border border-border sticky left-0 z-10 bg-muted min-w-[120px]">Attribute</th>
+          {themes.map((t, i) => (
+            <th key={i} className="text-center p-2 bg-muted font-semibold text-muted-foreground border border-border min-w-[100px]">#{i + 1}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {ATTRIBUTE_ROWS.map((row, ri) => (
+          <tr key={row.field} className={ri % 2 === 1 ? "bg-muted/30" : ""}>
+            <td className="p-2 font-semibold text-foreground border border-border sticky left-0 z-10 bg-card min-w-[120px]">
+              {row.label}
+            </td>
+            {themes.map((theme, ci) => {
+              const value = theme[row.field] || "";
+              const isDomain = row.field === "domain";
+              const isName = row.field === "name";
+              const style = isDomain ? getDomainStyle(value) : null;
+
+              return (
+                <td
+                  key={ci}
+                  className={`p-2 border border-border text-foreground ${isName ? "font-bold" : ""}`}
+                  style={isDomain ? { backgroundColor: style!.bg, color: style!.color, fontWeight: 600 } : undefined}
+                >
+                  {isDomain ? (value === "Relationship" ? "Relationship Building" : value === "Strategic" ? "Strategic Thinking" : value) : value}
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+);
 
 const GuideSection = ({
   title, subtitle, items, variant, children,
 }: {
   title: string; subtitle: string; items: SectionItem[]; variant?: "positive" | "negative" | "caution"; children?: React.ReactNode;
 }) => {
-  const dotColor = variant === "positive" ? "bg-emerald-500" : variant === "negative" ? "bg-amber-500" : variant === "caution" ? "bg-red-400" : "bg-primary";
-
   return (
-    <div className="bg-card rounded-xl border border-border p-5 print:rounded-none print:border print:p-3 print:break-inside-avoid">
+    <div className="bg-card rounded-xl border border-border p-5">
       <h3 className="text-base font-semibold text-foreground">{title}</h3>
       <p className="text-xs text-muted-foreground mb-3">{subtitle}</p>
       <ul className="space-y-1.5">
