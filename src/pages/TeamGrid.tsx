@@ -5,7 +5,7 @@ import { getDomainStyle, DOMAIN_ORDER } from "@/utils/domainHelpers";
 import { motion } from "framer-motion";
 import { PrintButton } from "@/components/PrintButton";
 
-type ViewMode = 5 | 10 | 34;
+type ViewMode = 5 | 10 | 15 | 34;
 
 const DOMAIN_LABELS: Record<string, string> = {
   Strategic: "Strategic Thinking",

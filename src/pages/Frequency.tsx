@@ -5,7 +5,7 @@ import { getDomainStyle } from "@/utils/domainHelpers";
 import { motion } from "framer-motion";
 import { PrintButton } from "@/components/PrintButton";
 
-type CountMode = 5 | 10;
+type CountMode = 5 | 10 | 15;
 
 const Frequency = () => {
   const { getFilteredPeople } = useTeams();
