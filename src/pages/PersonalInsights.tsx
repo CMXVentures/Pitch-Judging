@@ -172,7 +172,7 @@ const InsightsTable = ({ themes, startIndex = 0 }: { themes: any[]; startIndex?:
         <tr>
           <th className="text-left p-2 bg-muted font-semibold text-muted-foreground border border-border sticky left-0 z-10 bg-muted min-w-[120px]">Attribute</th>
           {themes.map((t, i) => (
-            <th key={i} className="text-center p-2 bg-muted font-semibold text-muted-foreground border border-border min-w-[100px]">#{i + 1}</th>
+            <th key={i} className="text-center p-2 bg-muted font-semibold text-muted-foreground border border-border min-w-[100px]">#{startIndex + i + 1}</th>
           ))}
         </tr>
       </thead>
