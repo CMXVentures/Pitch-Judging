@@ -43,7 +43,7 @@ export const AppLayout = ({ children }: { children: React.ReactNode }) => {
   const { teams, selectedTeamId, setSelectedTeamId, getFilteredPeople } = useTeams();
   const location = useLocation();
 
-  const isIndividualPage = ["/personal-insights", "/bring-and-need", "/my-34"].includes(location.pathname);
+  const isIndividualPage = ["/personal-insights", "/bring-and-need", "/my-34", "/managers-guide"].includes(location.pathname);
   const filteredPeople = getFilteredPeople();
 
   return (
