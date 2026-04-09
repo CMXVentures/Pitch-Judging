@@ -5,7 +5,7 @@ import { getDomainStyle } from "@/utils/domainHelpers";
 import { motion } from "framer-motion";
 import { PrintButton } from "@/components/PrintButton";
 
-type CountMode = 5 | 10;
+type CountMode = 5 | 10 | 15;
 
 const Frequency = () => {
   const { getFilteredPeople } = useTeams();
@@ -36,7 +36,7 @@ const Frequency = () => {
         </div>
         <div className="flex items-center gap-2">
           <div className="flex gap-1 bg-secondary rounded-lg p-1">
-            {([5, 10] as CountMode[]).map((v) => (
+            {([5, 10, 15] as CountMode[]).map((v) => (
               <button
                 key={v}
                 onClick={() => setMode(v)}

@@ -5,7 +5,7 @@ import { getDomainStyle, DOMAIN_ORDER } from "@/utils/domainHelpers";
 import { motion } from "framer-motion";
 import { PrintButton } from "@/components/PrintButton";
 
-type ViewMode = 5 | 10 | 34;
+type ViewMode = 5 | 10 | 15 | 34;
 
 const DOMAIN_LABELS: Record<string, string> = {
   Strategic: "Strategic Thinking",
@@ -94,7 +94,7 @@ const TeamGrid = () => {
         </div>
         <div className="flex items-center gap-2">
           <div className="flex gap-1 bg-secondary rounded-lg p-1">
-            {([5, 10, 34] as ViewMode[]).map((v) => (
+            {([5, 10, 15, 34] as ViewMode[]).map((v) => (
               <button
                 key={v}
                 onClick={() => setViewMode(v)}
