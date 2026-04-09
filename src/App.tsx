@@ -16,6 +16,8 @@ import PersonalInsights from "@/pages/PersonalInsights";
 import BringAndNeed from "@/pages/BringAndNeed";
 import My34 from "@/pages/My34";
 import PowerOf2 from "@/pages/PowerOf2";
+import MotivatorHeatmap from "@/pages/MotivatorHeatmap";
+import ManagersGuide from "@/pages/ManagersGuide";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -40,6 +42,8 @@ const App = () => (
                 <Route path="/bring-and-need" element={<BringAndNeed />} />
                 <Route path="/my-34" element={<My34 />} />
                 <Route path="/power-of-2" element={<PowerOf2 />} />
+                <Route path="/motivator-heatmap" element={<MotivatorHeatmap />} />
+                <Route path="/managers-guide" element={<ManagersGuide />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </AppLayout>
