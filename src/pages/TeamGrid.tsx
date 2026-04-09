@@ -3,6 +3,7 @@ import { useTeams } from "@/contexts/TeamsContext";
 import { getDomain, ALL_THEME_NAMES } from "@/data/domains";
 import { getDomainStyle } from "@/utils/domainHelpers";
 import { motion } from "framer-motion";
+import { PrintButton } from "@/components/PrintButton";
 
 type ViewMode = 5 | 10 | 34;
 
@@ -40,6 +41,7 @@ const TeamGrid = () => {
           <h1 className="text-3xl font-serif text-foreground">Team Grid</h1>
           <p className="text-muted-foreground mt-1">Theme distribution across team members</p>
         </div>
+        <div className="flex items-center gap-2">
         <div className="flex gap-1 bg-secondary rounded-lg p-1">
           {([5, 10, 34] as ViewMode[]).map((v) => (
             <button
