@@ -132,4 +132,9 @@
 @media print {
   .no-print { display: none !important; }
   body { background: white !important; }
+  .print-only { display: block !important; }
+  .print-guide { font-size: 11px; }
+  .print-guide > div { page-break-inside: avoid; }
 }
+
+.print-only { display: none; }

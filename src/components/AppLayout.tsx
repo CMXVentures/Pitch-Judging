@@ -4,7 +4,7 @@ import { usePeople } from "@/contexts/PeopleContext";
 import { useTeams } from "@/contexts/TeamsContext";
 import {
   LayoutDashboard, Users, Grid3X3, BarChart3, PieChart, FileText,
-  Lightbulb, ArrowLeftRight, List, Zap, Settings, Menu, X
+  Lightbulb, ArrowLeftRight, List, Zap, Settings, Menu, X, Flame, BookOpen
 } from "lucide-react";
 
 const NAV_SECTIONS = [
@@ -18,6 +18,7 @@ const NAV_SECTIONS = [
       { to: "/team-summary", icon: FileText, label: "Team Summary" },
       { to: "/power-of-2", icon: Zap, label: "Power of 2" },
       { to: "/bring-and-need", icon: ArrowLeftRight, label: "Bring & Need" },
+      { to: "/motivator-heatmap", icon: Flame, label: "Motivator Map" },
     ],
   },
   {
@@ -25,6 +26,7 @@ const NAV_SECTIONS = [
     items: [
       { to: "/personal-insights", icon: Lightbulb, label: "Personal Insights" },
       { to: "/my-34", icon: List, label: "My 34" },
+      { to: "/managers-guide", icon: BookOpen, label: "Manager's Guide" },
     ],
   },
   {
@@ -41,7 +43,7 @@ export const AppLayout = ({ children }: { children: React.ReactNode }) => {
   const { teams, selectedTeamId, setSelectedTeamId, getFilteredPeople } = useTeams();
   const location = useLocation();
 
-  const isIndividualPage = ["/personal-insights", "/bring-and-need", "/my-34"].includes(location.pathname);
+  const isIndividualPage = ["/personal-insights", "/bring-and-need", "/my-34", "/managers-guide"].includes(location.pathname);
   const filteredPeople = getFilteredPeople();
 
   return (
