@@ -181,13 +181,13 @@ const TeamGrid = () => {
                           <span
                             className={`inline-flex items-center justify-center w-5 h-5 rounded text-[10px] ${
                               rank <= 5 ? "text-white font-bold" :
-                              rank <= 10 ? "font-semibold" :
+                              rank <= 15 ? "font-semibold" :
                               rank >= 30 ? "font-medium bg-muted text-muted-foreground" :
                               "font-medium text-foreground"
                             }`}
                             style={
                               rank <= 5 ? { backgroundColor: style.color } :
-                              rank <= 10 ? { backgroundColor: `${style.color}25`, color: style.color } :
+                              rank <= 15 ? { backgroundColor: `${style.color}25`, color: style.color } :
                               undefined
                             }
                           >
