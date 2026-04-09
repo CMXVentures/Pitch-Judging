@@ -53,6 +53,8 @@ const TeamGrid = () => {
             </button>
           ))}
         </div>
+          <PrintButton />
+        </div>
       </motion.div>
 
       <div className="bg-card rounded-xl border border-border overflow-x-auto">
