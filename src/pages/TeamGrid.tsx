@@ -57,18 +57,18 @@ const TeamGrid = () => {
         </div>
       </motion.div>
 
-      <div className="bg-card rounded-xl border border-border overflow-x-auto">
-        <table className="w-full text-sm">
+      <div className="bg-card rounded-xl border border-border">
+        <table className="w-full text-[11px] table-fixed team-grid-table">
           <thead>
             <tr className="border-b border-border">
-              <th className="text-left p-3 font-medium text-muted-foreground sticky left-0 bg-card z-10 min-w-[140px]">Name</th>
+              <th className="text-left px-2 py-1 font-medium text-muted-foreground sticky left-0 bg-card z-10 w-[100px]">Name</th>
               {visibleThemes.map((theme) => {
                 const style = getDomainStyle(getDomain(theme));
                 return (
-                  <th key={theme} className="p-2 font-medium text-center min-w-[44px]">
-                    <div className="flex flex-col items-center gap-1">
-                      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: style.color }} />
-                      <span className="text-[10px] text-foreground whitespace-nowrap" style={{ writingMode: "vertical-lr", transform: "rotate(180deg)" }}>
+                  <th key={theme} className="px-0 py-1 font-medium text-center">
+                    <div className="flex flex-col items-center gap-0.5">
+                      <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: style.color }} />
+                      <span className="text-[8px] text-foreground whitespace-nowrap leading-none" style={{ writingMode: "vertical-lr", transform: "rotate(180deg)" }}>
                         {theme}
                       </span>
                     </div>
@@ -80,12 +80,12 @@ const TeamGrid = () => {
           <tbody>
             {people.map((person) => (
               <tr key={person.id} className="border-b border-border/50 hover:bg-secondary/30 transition-colors">
-                <td className="p-3 sticky left-0 bg-card z-10">
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-[10px] font-semibold flex-shrink-0">
+                <td className="px-2 py-0.5 sticky left-0 bg-card z-10">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-[8px] font-semibold flex-shrink-0">
                       {person.firstName[0]}{person.lastName[0]}
                     </div>
-                    <span className="font-medium text-foreground text-sm">{person.firstName}</span>
+                    <span className="font-medium text-foreground text-xs truncate">{person.firstName}</span>
                   </div>
                 </td>
                 {visibleThemes.map((theme) => {
@@ -93,10 +93,10 @@ const TeamGrid = () => {
                   const inView = rank > 0 && rank <= viewMode;
                   const style = getDomainStyle(getDomain(theme));
                   return (
-                    <td key={theme} className="p-1 text-center">
+                    <td key={theme} className="px-0 py-0.5 text-center">
                       {inView ? (
                         <span
-                          className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs ${
+                          className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] ${
                             rank <= 5 ? "text-primary-foreground font-bold" :
                             rank <= 10 ? "font-medium" :
                             rank >= 30 ? "font-medium bg-muted text-muted-foreground" :
@@ -118,16 +118,15 @@ const TeamGrid = () => {
                 })}
               </tr>
             ))}
-            {/* Totals row */}
             <tr className="bg-secondary/50 font-semibold">
-              <td className="p-3 sticky left-0 bg-secondary/50 z-10 text-muted-foreground text-sm">Total</td>
+              <td className="px-2 py-1 sticky left-0 bg-secondary/50 z-10 text-muted-foreground text-xs">Total</td>
               {visibleThemes.map((theme) => {
                 const count = people.filter((p) => {
                   const r = p.themes.indexOf(theme) + 1;
                   return r > 0 && r <= viewMode;
                 }).length;
                 return (
-                  <td key={theme} className="p-1 text-center text-sm text-foreground">{count}</td>
+                  <td key={theme} className="px-0 py-1 text-center text-[10px] text-foreground">{count}</td>
                 );
               })}
             </tr>
