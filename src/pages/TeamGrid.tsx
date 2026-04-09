@@ -81,12 +81,7 @@ const TeamGrid = () => {
             {people.map((person) => (
               <tr key={person.id} className="border-b border-border/50 hover:bg-secondary/30 transition-colors">
                 <td className="px-2 py-0.5 sticky left-0 bg-card z-10">
-                  <div className="flex items-center gap-1.5">
-                    <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-[8px] font-semibold flex-shrink-0">
-                      {person.firstName[0]}{person.lastName[0]}
-                    </div>
-                    <span className="font-medium text-foreground text-xs truncate">{person.firstName}</span>
-                  </div>
+                  <span className="font-medium text-foreground text-xs truncate">{person.firstName}</span>
                 </td>
                 {visibleThemes.map((theme) => {
                   const rank = person.themes.indexOf(theme) + 1;
