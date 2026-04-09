@@ -4,6 +4,7 @@ import { THEMES } from "@/data/themes";
 import { getDomain } from "@/data/domains";
 import { getDomainStyle, getThemeTier } from "@/utils/domainHelpers";
 import { motion } from "framer-motion";
+import { PrintButton } from "@/components/PrintButton";
 
 const TIER_CONFIG = {
   dominant: { label: "Dominant Themes (1–5)", opacity: "1" },
@@ -28,10 +29,13 @@ const My34 = () => {
 
   return (
     <div className="p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-3xl font-serif text-foreground">My 34</h1>
-        <p className="text-muted-foreground mt-1">All 34 CliftonStrengths for {selectedPerson.firstName} {selectedPerson.lastName}</p>
-      </motion.div>
+      <div className="flex items-center justify-between">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+          <h1 className="text-3xl font-serif text-foreground">My 34</h1>
+          <p className="text-muted-foreground mt-1">All 34 CliftonStrengths for {selectedPerson.firstName} {selectedPerson.lastName}</p>
+        </motion.div>
+        <PrintButton />
+      </div>
 
       {(Object.entries(tiers) as [keyof typeof TIER_CONFIG, string[]][]).map(([tier, themes]) => (
         <motion.div
