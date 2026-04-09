@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { usePeople } from "@/contexts/PeopleContext";
+import { useTeams } from "@/contexts/TeamsContext";
 import { DOMAINS } from "@/data/domains";
 import { getDomainStyle, DOMAIN_ORDER } from "@/utils/domainHelpers";
 import { ThemeBadge } from "@/components/ThemeBadge";
@@ -7,7 +7,8 @@ import { Users, TrendingUp, BarChart3, Layers } from "lucide-react";
 import { motion } from "framer-motion";
 
 const Dashboard = () => {
-  const { people } = usePeople();
+  const { getFilteredPeople } = useTeams();
+  const people = getFilteredPeople();
 
   const stats = useMemo(() => {
     const themeCount: Record<string, number> = {};

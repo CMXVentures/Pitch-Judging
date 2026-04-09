@@ -1,4 +1,5 @@
 import { usePeople } from "@/contexts/PeopleContext";
+import { useTeams } from "@/contexts/TeamsContext";
 import { THEMES } from "@/data/themes";
 import { getDomain } from "@/data/domains";
 import { getDomainStyle } from "@/utils/domainHelpers";

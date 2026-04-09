@@ -41,3 +41,9 @@ export interface DomainData {
 }
 
 export type DomainKey = "Executing" | "Influencing" | "Relationship" | "Strategic";
+
+export interface Team {
+  id: string;
+  name: string;
+  memberIds: string[];
+}
