@@ -36,7 +36,7 @@ const Frequency = () => {
         </div>
         <div className="flex items-center gap-2">
           <div className="flex gap-1 bg-secondary rounded-lg p-1">
-            {([5, 10] as CountMode[]).map((v) => (
+            {([5, 10, 15] as CountMode[]).map((v) => (
               <button
                 key={v}
                 onClick={() => setMode(v)}

@@ -94,7 +94,7 @@ const TeamGrid = () => {
         </div>
         <div className="flex items-center gap-2">
           <div className="flex gap-1 bg-secondary rounded-lg p-1">
-            {([5, 10, 34] as ViewMode[]).map((v) => (
+            {([5, 10, 15, 34] as ViewMode[]).map((v) => (
               <button
                 key={v}
                 onClick={() => setViewMode(v)}
