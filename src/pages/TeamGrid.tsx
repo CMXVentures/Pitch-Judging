@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { usePeople } from "@/contexts/PeopleContext";
+import { useTeams } from "@/contexts/TeamsContext";
 import { getDomain, ALL_THEME_NAMES } from "@/data/domains";
 import { getDomainStyle } from "@/utils/domainHelpers";
 import { motion } from "framer-motion";
@@ -7,7 +7,8 @@ import { motion } from "framer-motion";
 type ViewMode = 5 | 10 | 34;
 
 const TeamGrid = () => {
-  const { people } = usePeople();
+  const { getFilteredPeople } = useTeams();
+  const people = getFilteredPeople();
   const [viewMode, setViewMode] = useState<ViewMode>(10);
 
   const visibleThemes = useMemo(() => {

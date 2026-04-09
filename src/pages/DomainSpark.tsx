@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { usePeople } from "@/contexts/PeopleContext";
+import { useTeams } from "@/contexts/TeamsContext";
 import { DOMAINS, getDomain } from "@/data/domains";
 import { getDomainStyle, DOMAIN_ORDER } from "@/utils/domainHelpers";
 import { motion } from "framer-motion";
@@ -12,7 +12,8 @@ const DOMAIN_LABELS: Record<string, string> = {
 };
 
 const DomainSpark = () => {
-  const { people } = usePeople();
+  const { getFilteredPeople } = useTeams();
+  const people = getFilteredPeople();
 
   const data = useMemo(() => {
     return people.map((p) => {

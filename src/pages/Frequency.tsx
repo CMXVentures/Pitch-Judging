@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { usePeople } from "@/contexts/PeopleContext";
+import { useTeams } from "@/contexts/TeamsContext";
 import { getDomain, ALL_THEME_NAMES } from "@/data/domains";
 import { getDomainStyle } from "@/utils/domainHelpers";
 import { motion } from "framer-motion";
@@ -7,7 +7,8 @@ import { motion } from "framer-motion";
 type CountMode = 5 | 10;
 
 const Frequency = () => {
-  const { people } = usePeople();
+  const { getFilteredPeople } = useTeams();
+  const people = getFilteredPeople();
   const [mode, setMode] = useState<CountMode>(5);
 
   const data = useMemo(() => {

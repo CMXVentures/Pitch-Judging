@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { usePeople } from "@/contexts/PeopleContext";
+import { useTeams } from "@/contexts/TeamsContext";
 import { DOMAINS, getDomain } from "@/data/domains";
 import { THEMES } from "@/data/themes";
 import { getDomainStyle, DOMAIN_ORDER } from "@/utils/domainHelpers";
@@ -7,7 +7,8 @@ import { ThemeBadge } from "@/components/ThemeBadge";
 import { motion } from "framer-motion";
 
 const TeamSummary = () => {
-  const { people } = usePeople();
+  const { getFilteredPeople } = useTeams();
+  const people = getFilteredPeople();
 
   const { domainCounts, topThemes } = useMemo(() => {
     const themeCount: Record<string, number> = {};
