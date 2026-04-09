@@ -165,7 +165,7 @@ const PersonalInsights = () => {
   );
 };
 
-const InsightsTable = ({ themes }: { themes: any[] }) => (
+const InsightsTable = ({ themes, startIndex = 0 }: { themes: any[]; startIndex?: number }) => (
   <div className="overflow-x-auto">
     <table className="w-full text-xs border-collapse guide-table">
       <thead>
