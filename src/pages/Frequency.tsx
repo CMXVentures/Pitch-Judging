@@ -3,6 +3,7 @@ import { useTeams } from "@/contexts/TeamsContext";
 import { getDomain, ALL_THEME_NAMES } from "@/data/domains";
 import { getDomainStyle } from "@/utils/domainHelpers";
 import { motion } from "framer-motion";
+import { PrintButton } from "@/components/PrintButton";
 
 type CountMode = 5 | 10;
 
@@ -33,16 +34,19 @@ const Frequency = () => {
           <h1 className="text-3xl font-serif text-foreground">Frequency</h1>
           <p className="text-muted-foreground mt-1">How often each theme appears across the team</p>
         </div>
-        <div className="flex gap-1 bg-secondary rounded-lg p-1">
-          {([5, 10] as CountMode[]).map((v) => (
-            <button
-              key={v}
-              onClick={() => setMode(v)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${mode === v ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              Top {v}
-            </button>
-          ))}
+        <div className="flex items-center gap-2">
+          <div className="flex gap-1 bg-secondary rounded-lg p-1">
+            {([5, 10] as CountMode[]).map((v) => (
+              <button
+                key={v}
+                onClick={() => setMode(v)}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${mode === v ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                Top {v}
+              </button>
+            ))}
+          </div>
+          <PrintButton />
         </div>
       </motion.div>
 

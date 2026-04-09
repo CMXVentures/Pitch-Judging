@@ -4,6 +4,7 @@ import { useTeams } from "@/contexts/TeamsContext";
 import { THEMES } from "@/data/themes";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Flame, CloudRain } from "lucide-react";
+import { PrintButton } from "@/components/PrintButton";
 
 interface HeatItem {
   text: string;
@@ -62,10 +63,13 @@ const MotivatorHeatmap = () => {
 
   return (
     <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-3xl font-serif text-foreground">Motivator Map</h1>
-        <p className="text-muted-foreground mt-1">What energizes and drains your team — based on top 10 themes</p>
-      </motion.div>
+      <div className="flex items-center justify-between">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+          <h1 className="text-3xl font-serif text-foreground">Motivator Map</h1>
+          <p className="text-muted-foreground mt-1">What energizes and drains your team — based on top 10 themes</p>
+        </motion.div>
+        <PrintButton />
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Motivators */}
@@ -119,6 +123,10 @@ const HeatRow = ({ item, total, max, variant, index }: { item: HeatItem; total: 
             }`}>
               {item.count} of {total}
             </span>
+          </div>
+          {/* Inline names for print */}
+          <div className="print-only relative mt-1">
+            <p className="text-[9px] text-muted-foreground">{item.people.join(", ")}</p>
           </div>
         </motion.div>
       </TooltipTrigger>

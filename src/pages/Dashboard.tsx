@@ -5,6 +5,7 @@ import { getDomainStyle, DOMAIN_ORDER } from "@/utils/domainHelpers";
 import { ThemeBadge } from "@/components/ThemeBadge";
 import { Users, TrendingUp, BarChart3, Layers } from "lucide-react";
 import { motion } from "framer-motion";
+import { PrintButton } from "@/components/PrintButton";
 
 const Dashboard = () => {
   const { getFilteredPeople } = useTeams();
@@ -43,10 +44,13 @@ const Dashboard = () => {
 
   return (
     <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-8">
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-        <h1 className="text-3xl font-serif text-foreground">Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Team strengths overview at a glance</p>
-      </motion.div>
+      <div className="flex items-center justify-between">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+          <h1 className="text-3xl font-serif text-foreground">Dashboard</h1>
+          <p className="text-muted-foreground mt-1">Team strengths overview at a glance</p>
+        </motion.div>
+        <PrintButton />
+      </div>
 
       {/* Stat cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

@@ -6,6 +6,7 @@ import { getDomainStyle } from "@/utils/domainHelpers";
 import { ThemeBadge } from "@/components/ThemeBadge";
 import { motion } from "framer-motion";
 import { Zap } from "lucide-react";
+import { PrintButton } from "@/components/PrintButton";
 
 const PowerOf2 = () => {
   const { getFilteredPeople } = useTeams();
@@ -28,10 +29,13 @@ const PowerOf2 = () => {
 
   return (
     <div className="p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-3xl font-serif text-foreground">Power of 2</h1>
-        <p className="text-muted-foreground mt-1">Compare the strengths of any two team members</p>
-      </motion.div>
+      <div className="flex items-center justify-between">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+          <h1 className="text-3xl font-serif text-foreground">Power of 2</h1>
+          <p className="text-muted-foreground mt-1">Compare the strengths of any two team members</p>
+        </motion.div>
+        <PrintButton />
+      </div>
 
       {/* Selectors */}
       <div className="flex flex-wrap gap-4">

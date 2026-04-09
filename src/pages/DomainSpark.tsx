@@ -3,6 +3,7 @@ import { useTeams } from "@/contexts/TeamsContext";
 import { DOMAINS, getDomain } from "@/data/domains";
 import { getDomainStyle, DOMAIN_ORDER } from "@/utils/domainHelpers";
 import { motion } from "framer-motion";
+import { PrintButton } from "@/components/PrintButton";
 
 const DOMAIN_LABELS: Record<string, string> = {
   Executing: "Executing",
@@ -40,10 +41,13 @@ const DomainSpark = () => {
 
   return (
     <div className="p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-3xl font-serif text-foreground">Domain Spark</h1>
-        <p className="text-muted-foreground mt-1">Domain distribution across the team's Top 5 themes</p>
-      </motion.div>
+      <div className="flex items-center justify-between">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+          <h1 className="text-3xl font-serif text-foreground">Domain Spark</h1>
+          <p className="text-muted-foreground mt-1">Domain distribution across the team's Top 5 themes</p>
+        </motion.div>
+        <PrintButton />
+      </div>
 
       {/* Team pie chart (simplified as bars) */}
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-card rounded-xl border border-border p-6">

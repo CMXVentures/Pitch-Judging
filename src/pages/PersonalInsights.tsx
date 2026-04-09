@@ -5,6 +5,7 @@ import { getDomain } from "@/data/domains";
 import { getDomainStyle } from "@/utils/domainHelpers";
 import { motion } from "framer-motion";
 import { Sparkles, User, Rocket, Heart, ThumbsDown, Quote } from "lucide-react";
+import { PrintButton } from "@/components/PrintButton";
 
 const PersonalInsights = () => {
   const { selectedPerson } = usePeople();
@@ -21,10 +22,13 @@ const PersonalInsights = () => {
 
   return (
     <div className="p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-3xl font-serif text-foreground">Personal Insights</h1>
-        <p className="text-muted-foreground mt-1">{selectedPerson.firstName} {selectedPerson.lastName}'s Top 5 Signature Themes</p>
-      </motion.div>
+      <div className="flex items-center justify-between">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+          <h1 className="text-3xl font-serif text-foreground">Personal Insights</h1>
+          <p className="text-muted-foreground mt-1">{selectedPerson.firstName} {selectedPerson.lastName}'s Top 5 Signature Themes</p>
+        </motion.div>
+        <PrintButton />
+      </div>
 
       <div className="space-y-5">
         {top5.map((themeName, i) => {

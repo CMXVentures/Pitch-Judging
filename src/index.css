@@ -128,13 +128,42 @@
 ::-webkit-scrollbar-thumb { background: hsl(var(--muted-foreground) / 0.3); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.5); }
 
+/* Print-only elements hidden on screen */
+.print-only { display: none; }
+.print-only-table { display: none; }
+
 /* Print styles */
 @media print {
-  .no-print { display: none !important; }
-  body { background: white !important; }
+  /* Hide UI chrome */
+  .no-print,
+  aside,
+  header { display: none !important; }
+
+  /* Show print-only elements */
   .print-only { display: block !important; }
-  .print-guide { font-size: 11px; }
-  .print-guide > div { page-break-inside: avoid; }
+  .print-only-table { display: block !important; }
+  .print-hide { display: none !important; }
+
+  /* Full width content */
+  main { margin: 0 !important; padding: 0 !important; }
+  main > div { overflow: visible !important; }
+  body { background: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  /* Page break control */
+  .bg-card, tr { page-break-inside: avoid; }
+
+  /* Manager's Guide table print */
+  .guide-table { font-size: 8pt; }
+  .guide-table td, .guide-table th { padding: 3px 4px; }
+
+  /* Reduce spacing for density */
+  .p-6, .p-8 { padding: 12px !important; }
+  .lg\\:p-8 { padding: 12px !important; }
+  .space-y-6 > * + * { margin-top: 8px !important; }
+  .space-y-8 > * + * { margin-top: 10px !important; }
 }
 
-.print-only { display: none; }
+/* Manager's Guide landscape print */
+@media print {
+  @page { size: landscape; margin: 0.5in; }
+}
