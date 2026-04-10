@@ -2,6 +2,18 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import PeoplePage from "@/pages/PeoplePage";
 import TeamsTab from "@/pages/TeamsTab";
+import { usePeople } from "@/contexts/PeopleContext";
+import { useTeams } from "@/contexts/TeamsContext";
+import { ThemeBadge } from "@/components/ThemeBadge";
+import { TeamBadge } from "@/components/TeamBadge";
+import { Mail, Calendar, UserPlus, X, GripVertical } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { THEMES } from "@/data/themes";
+import { Person } from "@/data/types";
+
+const ALL_THEMES = Object.keys(THEMES).sort();
 
 type Tab = "people" | "teams";
 
@@ -15,18 +27,21 @@ const Management = () => {
         <p className="text-muted-foreground mt-1">Manage people and team groupings</p>
       </motion.div>
 
-      <div className="flex gap-1 bg-secondary rounded-lg p-1 w-fit">
-        {(["people", "teams"] as Tab[]).map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`px-4 py-2 text-sm font-medium rounded-md transition-colors capitalize ${
-              tab === t ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {t}
-          </button>
-        ))}
+      <div className="flex items-center justify-between">
+        <div className="flex gap-1 bg-secondary rounded-lg p-1 w-fit">
+          {(["people", "teams"] as Tab[]).map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors capitalize ${
+                tab === t ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        {tab === "people" && <AddPersonButton />}
       </div>
 
       {tab === "people" ? <PeopleTab /> : <TeamsTab />}
@@ -34,17 +49,132 @@ const Management = () => {
   );
 };
 
-// Inline the people tab content (re-uses PeoplePage but without its own header)
+const AddPersonButton = () => {
+  const { addPerson, people } = usePeople();
+  const [open, setOpen] = useState(false);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [selectedThemes, setSelectedThemes] = useState<string[]>([]);
+  const [themeSearch, setThemeSearch] = useState("");
+
+  const availableThemes = ALL_THEMES.filter(
+    (t) => !selectedThemes.includes(t) && t.toLowerCase().includes(themeSearch.toLowerCase())
+  );
+
+  const addTheme = (theme: string) => {
+    setSelectedThemes((prev) => [...prev, theme]);
+    setThemeSearch("");
+  };
+
+  const removeTheme = (theme: string) => {
+    setSelectedThemes((prev) => prev.filter((t) => t !== theme));
+  };
+
+  const moveTheme = (index: number, direction: -1 | 1) => {
+    const newIndex = index + direction;
+    if (newIndex < 0 || newIndex >= selectedThemes.length) return;
+    const updated = [...selectedThemes];
+    [updated[index], updated[newIndex]] = [updated[newIndex], updated[index]];
+    setSelectedThemes(updated);
+  };
+
+  const reset = () => {
+    setFirstName("");
+    setLastName("");
+    setEmail("");
+    setSelectedThemes([]);
+    setThemeSearch("");
+  };
+
+  const handleSubmit = () => {
+    if (!firstName.trim() || !lastName.trim() || selectedThemes.length !== 34) return;
+    const newPerson: Person = {
+      id: String(Date.now()),
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      email: email.trim(),
+      dateAdded: new Date().toISOString().split("T")[0],
+      themes: selectedThemes,
+    };
+    addPerson(newPerson);
+    reset();
+    setOpen(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) reset(); }}>
+      <DialogTrigger asChild>
+        <Button size="sm" className="gap-1.5">
+          <UserPlus className="w-4 h-4" /> Add Person
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Add Person</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 mt-2">
+          <div className="grid grid-cols-2 gap-3">
+            <Input placeholder="First name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+            <Input placeholder="Last name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+          </div>
+          <Input placeholder="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+
+          <div>
+            <label className="text-sm font-medium text-foreground">
+              Themes ({selectedThemes.length}/34) — rank order, #1 = strongest
+            </label>
+            {selectedThemes.length > 0 && (
+              <div className="mt-2 space-y-1 max-h-48 overflow-y-auto border border-border rounded-lg p-2">
+                {selectedThemes.map((theme, idx) => (
+                  <div key={theme} className="flex items-center gap-2 text-sm py-1 px-2 rounded bg-secondary/50">
+                    <span className="text-muted-foreground w-5 text-right text-xs">{idx + 1}</span>
+                    <span className="flex-1 text-foreground">{theme}</span>
+                    <button onClick={() => moveTheme(idx, -1)} disabled={idx === 0} className="text-muted-foreground hover:text-foreground disabled:opacity-30 text-xs">↑</button>
+                    <button onClick={() => moveTheme(idx, 1)} disabled={idx === selectedThemes.length - 1} className="text-muted-foreground hover:text-foreground disabled:opacity-30 text-xs">↓</button>
+                    <button onClick={() => removeTheme(theme)} className="text-muted-foreground hover:text-destructive"><X className="w-3 h-3" /></button>
+                  </div>
+                ))}
+              </div>
+            )}
+            {selectedThemes.length < 34 && (
+              <div className="mt-2">
+                <Input
+                  placeholder="Search themes to add..."
+                  value={themeSearch}
+                  onChange={(e) => setThemeSearch(e.target.value)}
+                />
+                <div className="mt-1 max-h-32 overflow-y-auto border border-border rounded-lg">
+                  {availableThemes.map((theme) => (
+                    <button
+                      key={theme}
+                      onClick={() => addTheme(theme)}
+                      className="w-full text-left px-3 py-1.5 text-sm text-foreground hover:bg-secondary/50 transition-colors"
+                    >
+                      {theme}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <Button
+            onClick={handleSubmit}
+            disabled={!firstName.trim() || !lastName.trim() || selectedThemes.length !== 34}
+            className="w-full"
+          >
+            Add Person ({selectedThemes.length}/34 themes selected)
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 const PeopleTab = () => {
   return <PeoplePageInner />;
 };
-
-// We need to import the people page content without the outer wrapper
-import { usePeople } from "@/contexts/PeopleContext";
-import { useTeams } from "@/contexts/TeamsContext";
-import { ThemeBadge } from "@/components/ThemeBadge";
-import { TeamBadge } from "@/components/TeamBadge";
-import { Mail, Calendar } from "lucide-react";
 
 const PeoplePageInner = () => {
   const { people } = usePeople();
