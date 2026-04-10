@@ -6,7 +6,7 @@ import { usePeople } from "@/contexts/PeopleContext";
 import { useTeams } from "@/contexts/TeamsContext";
 import { ThemeBadge } from "@/components/ThemeBadge";
 import { TeamBadge } from "@/components/TeamBadge";
-import { Mail, Calendar, UserPlus, X, GripVertical } from "lucide-react";
+import { Mail, Calendar, UserPlus, X, Edit2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,103 @@ import { Person } from "@/data/types";
 const ALL_THEMES = Object.keys(THEMES).sort();
 
 type Tab = "people" | "teams";
+
+// Shared form component for add/edit
+const PersonForm = ({
+  initialData,
+  onSubmit,
+  submitLabel,
+}: {
+  initialData?: Person;
+  onSubmit: (person: Omit<Person, "id" | "dateAdded">) => void;
+  submitLabel: string;
+}) => {
+  const [firstName, setFirstName] = useState(initialData?.firstName ?? "");
+  const [lastName, setLastName] = useState(initialData?.lastName ?? "");
+  const [email, setEmail] = useState(initialData?.email ?? "");
+  const [selectedThemes, setSelectedThemes] = useState<string[]>(initialData?.themes ?? []);
+  const [themeSearch, setThemeSearch] = useState("");
+
+  const availableThemes = ALL_THEMES.filter(
+    (t) => !selectedThemes.includes(t) && t.toLowerCase().includes(themeSearch.toLowerCase())
+  );
+
+  const addTheme = (theme: string) => {
+    setSelectedThemes((prev) => [...prev, theme]);
+    setThemeSearch("");
+  };
+
+  const removeTheme = (theme: string) => {
+    setSelectedThemes((prev) => prev.filter((t) => t !== theme));
+  };
+
+  const moveTheme = (index: number, direction: -1 | 1) => {
+    const newIndex = index + direction;
+    if (newIndex < 0 || newIndex >= selectedThemes.length) return;
+    const updated = [...selectedThemes];
+    [updated[index], updated[newIndex]] = [updated[newIndex], updated[index]];
+    setSelectedThemes(updated);
+  };
+
+  const canSubmit = firstName.trim() && lastName.trim() && selectedThemes.length >= 5;
+
+  return (
+    <div className="space-y-4 mt-2">
+      <div className="grid grid-cols-2 gap-3">
+        <Input placeholder="First name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+        <Input placeholder="Last name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+      </div>
+      <Input placeholder="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+
+      <div>
+        <label className="text-sm font-medium text-foreground">
+          Themes ({selectedThemes.length}/34) — rank order, #1 = strongest (min 5)
+        </label>
+        {selectedThemes.length > 0 && (
+          <div className="mt-2 space-y-1 max-h-48 overflow-y-auto border border-border rounded-lg p-2">
+            {selectedThemes.map((theme, idx) => (
+              <div key={theme} className="flex items-center gap-2 text-sm py-1 px-2 rounded bg-secondary/50">
+                <span className="text-muted-foreground w-5 text-right text-xs">{idx + 1}</span>
+                <span className="flex-1 text-foreground">{theme}</span>
+                <button onClick={() => moveTheme(idx, -1)} disabled={idx === 0} className="text-muted-foreground hover:text-foreground disabled:opacity-30 text-xs">↑</button>
+                <button onClick={() => moveTheme(idx, 1)} disabled={idx === selectedThemes.length - 1} className="text-muted-foreground hover:text-foreground disabled:opacity-30 text-xs">↓</button>
+                <button onClick={() => removeTheme(theme)} className="text-muted-foreground hover:text-destructive"><X className="w-3 h-3" /></button>
+              </div>
+            ))}
+          </div>
+        )}
+        {selectedThemes.length < 34 && (
+          <div className="mt-2">
+            <Input
+              placeholder="Search themes to add..."
+              value={themeSearch}
+              onChange={(e) => setThemeSearch(e.target.value)}
+            />
+            <div className="mt-1 max-h-32 overflow-y-auto border border-border rounded-lg">
+              {availableThemes.map((theme) => (
+                <button
+                  key={theme}
+                  onClick={() => addTheme(theme)}
+                  className="w-full text-left px-3 py-1.5 text-sm text-foreground hover:bg-secondary/50 transition-colors"
+                >
+                  {theme}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <Button
+        onClick={() => onSubmit({ firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), themes: selectedThemes })}
+        disabled={!canSubmit}
+        className="w-full"
+      >
+        {submitLabel} ({selectedThemes.length}/34 themes)
+      </Button>
+    </div>
+  );
+};
 
 const Management = () => {
   const [tab, setTab] = useState<Tab>("people");
@@ -44,66 +141,17 @@ const Management = () => {
         {tab === "people" && <AddPersonButton />}
       </div>
 
-      {tab === "people" ? <PeopleTab /> : <TeamsTab />}
+      {tab === "people" ? <PeoplePageInner /> : <TeamsTab />}
     </div>
   );
 };
 
 const AddPersonButton = () => {
-  const { addPerson, people } = usePeople();
+  const { addPerson } = usePeople();
   const [open, setOpen] = useState(false);
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [selectedThemes, setSelectedThemes] = useState<string[]>([]);
-  const [themeSearch, setThemeSearch] = useState("");
-
-  const availableThemes = ALL_THEMES.filter(
-    (t) => !selectedThemes.includes(t) && t.toLowerCase().includes(themeSearch.toLowerCase())
-  );
-
-  const addTheme = (theme: string) => {
-    setSelectedThemes((prev) => [...prev, theme]);
-    setThemeSearch("");
-  };
-
-  const removeTheme = (theme: string) => {
-    setSelectedThemes((prev) => prev.filter((t) => t !== theme));
-  };
-
-  const moveTheme = (index: number, direction: -1 | 1) => {
-    const newIndex = index + direction;
-    if (newIndex < 0 || newIndex >= selectedThemes.length) return;
-    const updated = [...selectedThemes];
-    [updated[index], updated[newIndex]] = [updated[newIndex], updated[index]];
-    setSelectedThemes(updated);
-  };
-
-  const reset = () => {
-    setFirstName("");
-    setLastName("");
-    setEmail("");
-    setSelectedThemes([]);
-    setThemeSearch("");
-  };
-
-  const handleSubmit = () => {
-    if (!firstName.trim() || !lastName.trim() || selectedThemes.length !== 34) return;
-    const newPerson: Person = {
-      id: String(Date.now()),
-      firstName: firstName.trim(),
-      lastName: lastName.trim(),
-      email: email.trim(),
-      dateAdded: new Date().toISOString().split("T")[0],
-      themes: selectedThemes,
-    };
-    addPerson(newPerson);
-    reset();
-    setOpen(false);
-  };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) reset(); }}>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button size="sm" className="gap-1.5">
           <UserPlus className="w-4 h-4" /> Add Person
@@ -113,72 +161,54 @@ const AddPersonButton = () => {
         <DialogHeader>
           <DialogTitle>Add Person</DialogTitle>
         </DialogHeader>
-        <div className="space-y-4 mt-2">
-          <div className="grid grid-cols-2 gap-3">
-            <Input placeholder="First name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-            <Input placeholder="Last name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
-          </div>
-          <Input placeholder="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-
-          <div>
-            <label className="text-sm font-medium text-foreground">
-              Themes ({selectedThemes.length}/34) — rank order, #1 = strongest
-            </label>
-            {selectedThemes.length > 0 && (
-              <div className="mt-2 space-y-1 max-h-48 overflow-y-auto border border-border rounded-lg p-2">
-                {selectedThemes.map((theme, idx) => (
-                  <div key={theme} className="flex items-center gap-2 text-sm py-1 px-2 rounded bg-secondary/50">
-                    <span className="text-muted-foreground w-5 text-right text-xs">{idx + 1}</span>
-                    <span className="flex-1 text-foreground">{theme}</span>
-                    <button onClick={() => moveTheme(idx, -1)} disabled={idx === 0} className="text-muted-foreground hover:text-foreground disabled:opacity-30 text-xs">↑</button>
-                    <button onClick={() => moveTheme(idx, 1)} disabled={idx === selectedThemes.length - 1} className="text-muted-foreground hover:text-foreground disabled:opacity-30 text-xs">↓</button>
-                    <button onClick={() => removeTheme(theme)} className="text-muted-foreground hover:text-destructive"><X className="w-3 h-3" /></button>
-                  </div>
-                ))}
-              </div>
-            )}
-            {selectedThemes.length < 34 && (
-              <div className="mt-2">
-                <Input
-                  placeholder="Search themes to add..."
-                  value={themeSearch}
-                  onChange={(e) => setThemeSearch(e.target.value)}
-                />
-                <div className="mt-1 max-h-32 overflow-y-auto border border-border rounded-lg">
-                  {availableThemes.map((theme) => (
-                    <button
-                      key={theme}
-                      onClick={() => addTheme(theme)}
-                      className="w-full text-left px-3 py-1.5 text-sm text-foreground hover:bg-secondary/50 transition-colors"
-                    >
-                      {theme}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          <Button
-            onClick={handleSubmit}
-            disabled={!firstName.trim() || !lastName.trim() || selectedThemes.length !== 34}
-            className="w-full"
-          >
-            Add Person ({selectedThemes.length}/34 themes selected)
-          </Button>
-        </div>
+        <PersonForm
+          submitLabel="Add Person"
+          onSubmit={(data) => {
+            addPerson({
+              ...data,
+              id: String(Date.now()),
+              dateAdded: new Date().toISOString().split("T")[0],
+            });
+            setOpen(false);
+          }}
+        />
       </DialogContent>
     </Dialog>
   );
 };
 
-const PeopleTab = () => {
-  return <PeoplePageInner />;
+const EditPersonButton = ({ person }: { person: Person }) => {
+  const { updatePerson } = usePeople();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <button className="text-muted-foreground hover:text-foreground">
+          <Edit2 className="w-3.5 h-3.5" />
+        </button>
+      </DialogTrigger>
+      <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Edit {person.firstName} {person.lastName}</DialogTitle>
+        </DialogHeader>
+        <PersonForm
+          initialData={person}
+          submitLabel="Save Changes"
+          onSubmit={(data) => {
+            updatePerson({ ...person, ...data });
+            setOpen(false);
+          }}
+        />
+      </DialogContent>
+    </Dialog>
+  );
 };
 
 const PeoplePageInner = () => {
-  const { people } = usePeople();
+  const { people, removePerson } = usePeople();
   const { teams, addMemberToTeam, removeMemberFromTeam } = useTeams();
+  const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
 
   return (
     <div className="space-y-3">
@@ -212,14 +242,29 @@ const PeoplePageInner = () => {
                     {person.themes.slice(0, 10).map((t, idx) => (
                       <ThemeBadge key={t} theme={t} rank={idx + 1} showRank={idx < 5} size="sm" />
                     ))}
-                    <span className="text-xs text-muted-foreground self-center ml-1">+{person.themes.length - 10} more</span>
+                    {person.themes.length > 10 && (
+                      <span className="text-xs text-muted-foreground self-center ml-1">+{person.themes.length - 10} more</span>
+                    )}
                   </div>
                 </div>
               </div>
 
-              {/* Team assignment dropdown */}
-              {teams.length > 0 && (
-                <div className="flex-shrink-0">
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <EditPersonButton person={person} />
+
+                {deleteConfirm === person.id ? (
+                  <div className="flex items-center gap-1.5 text-xs">
+                    <span className="text-muted-foreground">Delete?</span>
+                    <button onClick={() => { removePerson(person.id); setDeleteConfirm(null); }} className="text-destructive font-medium">Yes</button>
+                    <button onClick={() => setDeleteConfirm(null)} className="text-muted-foreground">No</button>
+                  </div>
+                ) : (
+                  <button onClick={() => setDeleteConfirm(person.id)} className="text-muted-foreground hover:text-destructive">
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
+
+                {teams.length > 0 && (
                   <details className="relative">
                     <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground px-2 py-1 rounded border border-border bg-secondary list-none">
                       Teams ▾
@@ -241,8 +286,8 @@ const PeoplePageInner = () => {
                       })}
                     </div>
                   </details>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </motion.div>
         );
