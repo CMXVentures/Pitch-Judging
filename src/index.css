@@ -164,10 +164,6 @@
   .personal-insights-print-page:not(:last-child) {
     min-height: 7.45in;
   }
-  .personal-insights-print-page + .personal-insights-print-page {
-    break-before: page;
-    page-break-before: always;
-  }
   .personal-insights-print .overflow-x-auto { overflow: visible !important; }
   .personal-insights-print .guide-table {
     width: 100% !important;
