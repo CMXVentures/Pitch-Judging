@@ -155,6 +155,9 @@
     break-inside: avoid;
     page-break-inside: avoid;
   }
+  .personal-insights-print-page:not(:last-child) {
+    min-height: 7.45in;
+  }
   .personal-insights-print-page + .personal-insights-print-page {
     break-before: page;
     page-break-before: always;
