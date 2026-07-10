@@ -152,14 +152,12 @@
   /* Page break control */
   .bg-card, tr { page-break-inside: avoid; }
   .personal-insights-print-page {
-    break-after: page;
-    page-break-after: always;
     break-inside: avoid;
     page-break-inside: avoid;
   }
-  .personal-insights-print-page:last-child {
-    break-after: auto;
-    page-break-after: auto;
+  .personal-insights-print-page + .personal-insights-print-page {
+    break-before: page;
+    page-break-before: always;
   }
   .personal-insights-print .overflow-x-auto { overflow: visible !important; }
   .personal-insights-print .guide-table {
