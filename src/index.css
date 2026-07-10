@@ -151,6 +151,32 @@
 
   /* Page break control */
   .bg-card, tr { page-break-inside: avoid; }
+  .personal-insights-print-page {
+    break-after: page;
+    page-break-after: always;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .personal-insights-print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+  .personal-insights-print .overflow-x-auto { overflow: visible !important; }
+  .personal-insights-print .guide-table {
+    width: 100% !important;
+    table-layout: fixed;
+    font-size: 7pt;
+    line-height: 1.18;
+  }
+  .personal-insights-print .guide-table th,
+  .personal-insights-print .guide-table td {
+    padding: 2px 3px;
+    vertical-align: top;
+  }
+  .personal-insights-print .guide-table th:first-child,
+  .personal-insights-print .guide-table td:first-child {
+    width: 15%;
+  }
 
   /* Manager's Guide table print */
   .guide-table { font-size: 8pt; }
