@@ -95,20 +95,6 @@ export const AppLayout = ({ children }: { children: React.ReactNode }) => {
           ))}
         </nav>
 
-        {isIndividualPage && (
-          <div className="border-t border-sidebar-border p-3">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-sidebar-muted px-2 mb-2">Selected Person</p>
-            <select
-              value={selectedPersonId || ""}
-              onChange={(e) => setSelectedPersonId(e.target.value)}
-              className="w-full bg-sidebar-accent text-sidebar-accent-foreground text-sm rounded-md px-3 py-2 border border-sidebar-border focus:outline-none focus:ring-1 focus:ring-sidebar-ring"
-            >
-              {filteredPeople.map((p) => (
-                <option key={p.id} value={p.id}>{p.firstName} {p.lastName}</option>
-              ))}
-            </select>
-          </div>
-        )}
       </aside>
 
       <main className="flex-1 flex flex-col overflow-hidden">
