@@ -145,8 +145,8 @@
   .print-hide { display: none !important; }
 
   /* Full width content */
-  main { margin: 0 !important; padding: 0 !important; }
-  main > div { overflow: visible !important; }
+  main { display: block !important; margin: 0 !important; padding: 0 !important; }
+  main > div { display: block !important; overflow: visible !important; }
   body { background: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
   /* Page break control */
