@@ -145,12 +145,41 @@
   .print-hide { display: none !important; }
 
   /* Full width content */
-  main { margin: 0 !important; padding: 0 !important; }
-  main > div { overflow: visible !important; }
+  html, body, #root, #root > div {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  #root > div { display: block !important; }
+  main { display: block !important; margin: 0 !important; padding: 0 !important; }
+  main > div { display: block !important; overflow: visible !important; }
   body { background: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
   /* Page break control */
   .bg-card, tr { page-break-inside: avoid; }
+  .personal-insights-print-page {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .personal-insights-print-page:not(:last-child) {
+    min-height: 7.45in;
+  }
+  .personal-insights-print .overflow-x-auto { overflow: visible !important; }
+  .personal-insights-print .guide-table {
+    width: 100% !important;
+    table-layout: fixed;
+    font-size: 7pt;
+    line-height: 1.18;
+  }
+  .personal-insights-print .guide-table th,
+  .personal-insights-print .guide-table td {
+    padding: 2px 3px;
+    vertical-align: top;
+  }
+  .personal-insights-print .guide-table th:first-child,
+  .personal-insights-print .guide-table td:first-child {
+    width: 15%;
+  }
 
   /* Manager's Guide table print */
   .guide-table { font-size: 8pt; }

@@ -146,17 +146,19 @@ const PersonalInsights = () => {
       )}
 
       {/* Print: split into two pages of 5 */}
-      <div className="print-only-table">
-        <div className="print-header mb-4">
-          <h2 className="text-lg font-bold">{selectedPerson.firstName} {selectedPerson.lastName} — Personal Insights</h2>
-          <p className="text-xs text-muted-foreground">{new Date().toLocaleDateString()}</p>
+      <div className="print-only-table personal-insights-print">
+        <div className="personal-insights-print-page">
+          <div className="print-header mb-4">
+            <h2 className="text-lg font-bold">{selectedPerson.firstName} {selectedPerson.lastName} — Personal Insights</h2>
+            <p className="text-xs text-muted-foreground">{new Date().toLocaleDateString()} · Themes 1–5</p>
+          </div>
+          <InsightsTable themes={top10Themes.slice(0, 5)} startIndex={0} />
         </div>
-        <InsightsTable themes={top10Themes.slice(0, 5)} startIndex={0} />
 
-        <div style={{ pageBreakBefore: "always" }}>
+        <div className="personal-insights-print-page">
           <div className="print-header mb-4">
             <h2 className="text-lg font-bold">{selectedPerson.firstName} {selectedPerson.lastName} — Personal Insights (continued)</h2>
-            <p className="text-xs text-muted-foreground">{new Date().toLocaleDateString()}</p>
+            <p className="text-xs text-muted-foreground">{new Date().toLocaleDateString()} · Themes 6–10</p>
           </div>
           <InsightsTable themes={top10Themes.slice(5, 10)} startIndex={5} />
         </div>
