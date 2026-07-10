@@ -39,7 +39,7 @@ const TeamsTab = () => {
           placeholder="New team name..."
           className="flex-1 bg-secondary text-foreground text-sm rounded-lg px-3 py-2.5 border border-border focus:outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground"
         />
-        <button onClick={handleAdd} className="flex items-center gap-1.5 px-4 py-2.5 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors">
+        <button onClick={handleAdd} disabled={!newName.trim()} className="flex items-center gap-1.5 px-4 py-2.5 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
           <Plus className="w-4 h-4" /> Create
         </button>
       </div>
